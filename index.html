@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chromium Client - Elite Minecraft Utility Mod</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        chromium: {
+                            orange: '#FF69B4',
+                            dark: '#C71585',
+                            white: '#F5F5F7',
+                            cream: '#E8E8E8',
+                            stem: '#8B008B'
+                        },
+                        dark: {
+                            bg: '#0A0A0F',
+                            surface: '#12121A',
+                            elevated: '#1C1C24',
+                            border: '#2A2A35'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'fade-in': 'fadeIn 0.8s ease-out'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(255, 105, 180, 0.3)' },
+                            '100%': { boxShadow: '0 0 60px rgba(255, 105, 180, 0.6), 0 0 100px rgba(255, 105, 180, 0.3)' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0A0A0F;
+            color: #F5F5F7;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .glass-panel {
+            background: rgba(18, 18, 26, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 105, 180, 0.1);
+        }
+        
+        .minecraft-chromium {
+            image-rendering: pixelated;
+            filter: drop-shadow(0 4px 6px rgba(255, 105, 180, 0.4));
+        }
+        
+        .luxury-text {
+            background: linear-gradient(135deg, #FFFFFF 0%, #FF69B4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-glow {
+            background: radial-gradient(circle at 50% 50%, rgba(255, 105, 180, 0.15) 0%, transparent 70%);
+        }
+        
+        .grid-bg {
+            background-image: 
+                linear-gradient(rgba(255, 105, 180, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 105, 180, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #FF69B4 0%, #C71585 100%);
+            box-shadow: 0 4px 20px rgba(255, 105, 180, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(255, 105, 180, 0.6);
+        }
+        
+        .discord-btn {
+            background: linear-gradient(135deg, #5865F2 0%, #4752C4 100%);
+            box-shadow: 0 4px 20px rgba(88, 101, 242, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .discord-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(88, 101, 242, 0.6);
+        }
+        
+        .preview-btn {
+            background: rgba(255, 105, 180, 0.1);
+            border: 1px solid rgba(255, 105, 180, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .preview-btn:hover {
+            background: rgba(255, 105, 180, 0.2);
+            border-color: rgba(255, 105, 180, 0.5);
+        }
+        
+        .feature-card {
+            background: rgba(18, 18, 26, 0.6);
+            border: 1px solid rgba(255, 105, 180, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            border-color: rgba(255, 105, 180, 0.3);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.1);
+        }
+        
+        .stat-number {
+            background: linear-gradient(135deg, #FF69B4 0%, #FF1493 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Preview Modal Styles */
+        .preview-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            overflow: auto;
+        }
+        
+        .preview-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .preview-container {
+            width: 95%;
+            height: 90%;
+            max-width: 1600px;
+            background: #0A0A0F;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 105, 180, 0.2);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .preview-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: rgba(255, 105, 180, 0.2);
+            border: 1px solid rgba(255, 105, 180, 0.3);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .preview-close:hover {
+            background: rgba(255, 105, 180, 0.4);
+            transform: rotate(90deg);
+        }
+        
+        /* GUI Preview Styles (Embedded) */
+        .gui-preview {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+<base target="_blank">
+<base target="_blank">
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-dark-border">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="relative w-10 h-10 animate-float">
+                    <img src="chromium.png" alt="Chromium Client" class="w-full h-full object-contain drop-shadow-lg" style="image-rendering: pixelated;">
+                    <div class="absolute inset-0 bg-chromium-pink blur-xl opacity-40 rounded-full animate-pulse-slow"></div>
+                </div>
+                <div>
+                    <span class="text-xl font-bold text-white">Chromium Client</span>
+                    <span class="ml-2 text-xs text-chromium-pink font-mono bg-chromium-pink/10 px-2 py-0.5 rounded">v1.0</span>
+                </div>
+            </div>
+
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#features" class="text-gray-400 hover:text-white transition-colors text-sm font-medium">Features</a>
+                <a href="#modules" class="text-gray-400 hover:text-white transition-colors text-sm font-medium">Modules</a>
+                <a href="#download" class="text-gray-400 hover:text-white transition-colors text-sm font-medium">Download</a>
+                <button onclick="openPreview()" class="preview-btn text-chromium-pink px-4 py-2 rounded-lg text-sm font-medium">
+                    <i class="fas fa-eye mr-2"></i>Preview GUI
+                </button>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a href="https://discord.gg/chromium" target="_blank" class="discord-btn px-4 py-2 rounded-lg text-white text-sm font-medium flex items-center gap-2">
+                    <i class="fab fa-discord"></i>
+                    <span class="hidden sm:inline">Discord</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden grid-bg">
+        <div class="absolute inset-0 hero-glow"></div>
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-6 text-center">
+            <div class="animate-slide-up">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-chromium-pink/10 border border-chromium-pink/20 text-chromium-pink text-sm font-medium mb-6">
+                    <span class="w-2 h-2 bg-chromium-pink rounded-full animate-pulse"></span>
+                    Now available for Minecraft 1.21.1-11
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    <span class="luxury-text">Chromium Client</span>
+                </h1>
+                
+                <p class="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">
+                    The ultimate premium utility mod for Donut SMP. Featuring 77+ modules including Stun Slam, Crystal Macro, Base Finder, and Auto-Sniping.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+                    <button onclick="downloadClient()" class="download-btn px-8 py-4 rounded-xl text-white font-semibold text-lg flex items-center gap-3">
+                        <i class="fas fa-download"></i>
+                        Download v1.0
+                    </button>
+                    
+                    <button onclick="openPreview()" class="preview-btn px-8 py-4 rounded-xl text-chromium-pink font-semibold text-lg flex items-center gap-3">
+                        <i class="fas fa-play"></i>
+                        Live Preview
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-center gap-8 text-sm text-gray-500">
+                    <span class="flex items-center gap-2">
+                        <i class="fas fa-check-circle text-chromium-pink"></i>
+                        77+ Modules
+                    </span>
+                    <span class="flex items-center gap-2">
+                        <i class="fas fa-check-circle text-chromium-pink"></i>
+                        1.21.1-11 Support
+                    </span>
+                    <span class="flex items-center gap-2">
+                        <i class="fas fa-check-circle text-chromium-pink"></i>
+                        Undetectable
+                    </span>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-20 max-w-4xl mx-auto animate-fade-in">
+                <div class="glass-panel rounded-2xl p-6">
+                    <div class="text-3xl font-bold stat-number mb-1">77+</div>
+                    <div class="text-gray-400 text-sm">Modules</div>
+                </div>
+                <div class="glass-panel rounded-2xl p-6">
+                    <div class="text-3xl font-bold stat-number mb-1">50K+</div>
+                    <div class="text-gray-400 text-sm">Downloads</div>
+                </div>
+                <div class="glass-panel rounded-2xl p-6">
+                    <div class="text-3xl font-bold stat-number mb-1">1.21.1-11</div>
+                    <div class="text-gray-400 text-sm">Latest Version</div>
+                </div>
+                <div class="glass-panel rounded-2xl p-6">
+                    <div class="text-3xl font-bold stat-number mb-1">24/7</div>
+                    <div class="text-gray-400 text-sm">Support</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 luxury-text">Why Chromium Client?</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Designed for competitive PvP and base finding on Donut SMP with unmatched performance and style.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-12 h-12 bg-chromium-pink/10 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-bolt text-chromium-pink text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Stun Slam</h3>
+                    <p class="text-gray-400 text-sm">Perfect axe stun into mace slam combos. Dominate melee combat with automated breach swaps.</p>
+                </div>
+
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-12 h-12 bg-chromium-pink/10 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-gem text-chromium-pink text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Crystal PvP</h3>
+                    <p class="text-gray-400 text-sm">Advanced crystal macros, anchor automation, and one-by-one hole creation for maximum damage.</p>
+                </div>
+
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-12 h-12 bg-chromium-pink/10 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-home text-chromium-pink text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Base Finder</h3>
+                    <p class="text-gray-400 text-sm">RTP base detection, tunnel finders, stash locators, and automated coord snapping.</p>
+                </div>
+
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-12 h-12 bg-chromium-pink/10 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-eye text-chromium-pink text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Advanced ESP</h3>
+                    <p class="text-gray-400 text-sm">Invis ESP, spawner detection, rotated deepslate finder, and customizable render modules.</p>
+                </div>
+
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-12 h-12 bg-chromium-pink/10 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-robot text-chromium-pink text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Auto-Sniping</h3>
+                    <p class="text-gray-400 text-sm">AH sniper, order sniper, auto-sell, and emergency seller for economy dominance.</p>
+                </div>
+
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-12 h-12 bg-chromium-pink/10 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-shield-alt text-chromium-pink text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Safety First</h3>
+                    <p class="text-gray-400 text-sm">Anti-trap, hover totem, auto-inv totem, and player detection to keep you safe.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Module Categories -->
+    <section id="modules" class="py-24 bg-dark-surface/50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 luxury-text">77+ Premium Modules</h2>
+                <p class="text-gray-400">Organized by category for easy navigation</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="glass-panel rounded-xl p-6 text-center border border-chromium-pink/20">
+                    <div class="text-3xl font-bold text-chromium-pink mb-2">24</div>
+                    <div class="text-gray-300 font-medium">Combat</div>
+                    <div class="text-gray-500 text-xs mt-1">PvP & Defense</div>
+                </div>
+                <div class="glass-panel rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-purple-400 mb-2">12</div>
+                    <div class="text-gray-300 font-medium">Crystal PvP</div>
+                    <div class="text-gray-500 text-xs mt-1">Damage & Traps</div>
+                </div>
+                <div class="glass-panel rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-blue-400 mb-2">8</div>
+                    <div class="text-gray-300 font-medium">Mace PvP</div>
+                    <div class="text-gray-500 text-xs mt-1">Melee Combat</div>
+                </div>
+                <div class="glass-panel rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-green-400 mb-2">18</div>
+                    <div class="text-gray-300 font-medium">Render</div>
+                    <div class="text-gray-500 text-xs mt-1">ESP & Visuals</div>
+                </div>
+                <div class="glass-panel rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-yellow-400 mb-2">15</div>
+                    <div class="text-gray-300 font-medium">World</div>
+                    <div class="text-gray-500 text-xs mt-1">Exploration</div>
+                </div>
+                <div class="glass-panel rounded-xl p-6 text-center border border-chromium-pink/20">
+                    <div class="text-3xl font-bold text-chromium-pink mb-2">8</div>
+                    <div class="text-gray-300 font-medium">Base Finder</div>
+                    <div class="text-gray-500 text-xs mt-1">RTP & Stash</div>
+                </div>
+                <div class="glass-panel rounded-xl p-6 text-center col-span-2">
+                    <div class="text-3xl font-bold text-green-400 mb-2">20</div>
+                    <div class="text-gray-300 font-medium">Automation</div>
+                    <div class="text-gray-500 text-xs mt-1">Economy & Sniping</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download" class="py-24 relative">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <div class="glass-panel rounded-3xl p-12 border border-chromium-pink/20 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-br from-chromium-pink/5 to-transparent"></div>
+                
+                <div class="relative z-10">
+                    <h2 class="text-4xl font-bold mb-4 luxury-text">Ready to Dominate?</h2>
+                    <p class="text-gray-400 mb-8">Join 50,000+ players using Chromium Client on Donut SMP</p>
+                    
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+                        <button onclick="downloadClient()" class="download-btn px-10 py-5 rounded-2xl text-white font-bold text-xl flex items-center gap-3 w-full sm:w-auto justify-center">
+                            <i class="fas fa-download text-2xl"></i>
+                            <div class="text-left">
+                                <div class="text-sm font-normal opacity-90">Download for Minecraft</div>
+                                <div>Chromium Client v1.0</div>
+                            </div>
+                        </button>
+                        
+                        <a href="https://discord.gg/chromium" target="_blank" class="discord-btn px-10 py-5 rounded-2xl text-white font-bold text-xl flex items-center gap-3 w-full sm:w-auto justify-center">
+                            <i class="fab fa-discord text-2xl"></i>
+                            <div class="text-left">
+                                <div class="text-sm font-normal opacity-90">Join our</div>
+                                <div>Discord Server</div>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <div class="flex items-center justify-center gap-6 text-sm text-gray-500">
+                        <span class="flex items-center gap-2">
+                            <i class="fas fa-shield-alt text-green-400"></i>
+                            Virus Free
+                        </span>
+                        <span class="flex items-center gap-2">
+                            <i class="fas fa-bolt text-yellow-400"></i>
+                            Optimized
+                        </span>
+                        <span class="flex items-center gap-2">
+                            <i class="fas fa-headset text-blue-400"></i>
+                            24/7 Support
+                        </span>
+                    </div>
+                    
+                    <div class="mt-8 pt-8 border-t border-dark-border">
+                        <p class="text-gray-500 text-sm">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            Compatible with Minecraft 1.21.1-11 • Fabric Loader Required
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-dark-border py-12">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8">
+                    <img src="chromium.png" alt="Chromium Client" class="w-full h-full object-contain">
+                </div>
+                <span class="text-white font-semibold">Chromium Client</span>
+                <span class="text-gray-500 text-sm">© 2025</span>
+            </div>
+            
+            <div class="flex items-center gap-6 text-sm text-gray-400">
+                <a href="#" class="hover:text-white transition-colors">Terms</a>
+                <a href="#" class="hover:text-white transition-colors">Privacy</a>
+                <a href="https://discord.gg/chromium" target="_blank" class="hover:text-white transition-colors">Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Preview Modal -->
+    <div id="previewModal" class="preview-modal">
+        <div class="preview-container">
+            <button onclick="closePreview()" class="preview-close">
+                <i class="fas fa-times"></i>
+            </button>
+            <iframe id="guiPreview" class="gui-preview" src="./preview.html"></iframe>
+        </div>
+    </div>
+
+    <script>
+        // Download function
+        function downloadClient() {
+            // Download the ChromiumClient jar file
+            const link = document.createElement('a');
+            link.href = 'ChromiumClient-.jar';
+            link.download = 'ChromiumClient-.jar';
+
+            // Show notification
+            showNotification('Starting download...', 'success');
+
+            // Trigger download
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            // Simulate download completion
+            setTimeout(() => {
+                showNotification('Thanks for downloading! Join our Discord for support.', 'info');
+            }, 1000);
+        }
+
+        // Preview modal functions
+        function openPreview() {
+            const modal = document.getElementById('previewModal');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePreview() {
+            const modal = document.getElementById('previewModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closePreview();
+            }
+        });
+
+        // Close modal on background click
+        document.getElementById('previewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePreview();
+            }
+        });
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const colors = {
+                success: 'bg-green-500',
+                info: 'bg-chromium-pink',
+                error: 'bg-red-500'
+            };
+            
+            notification.className = `fixed bottom-4 right-4 ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-slide-up flex items-center gap-2`;
+            notification.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check' : type === 'error' ? 'fa-exclamation' : 'fa-info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
